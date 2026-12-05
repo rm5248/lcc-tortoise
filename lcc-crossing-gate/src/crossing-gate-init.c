@@ -158,6 +158,23 @@ static void init_input(const struct gpio_dt_spec* in, struct gpio_callback* cb_d
 	gpio_add_callback(in->port, cb_data);
 }
 
+static void init_external_input(const struct gpio_dt_spec* in, struct gpio_callback* cb_data){
+	if (!gpio_is_ready_dt(in)) {
+		return;
+	}
+
+	if(gpio_pin_configure_dt(in, GPIO_OUTPUT_INACTIVE) < 0){
+		return;
+	}
+
+	if(gpio_pin_interrupt_configure_dt(in, GPIO_INT_EDGE_BOTH) < 0){
+		return;
+	}
+
+	gpio_init_callback(cb_data, input_change, BIT(in->pin));
+	gpio_add_callback(in->port, cb_data);
+}
+
 static void init_tortoise(const struct tortoise* tort){
 	if(!gpio_is_ready_dt(&tort->gpios[0])){
 		return;
@@ -182,13 +199,21 @@ static void init_single_route(int route_num){
 	for(int sensor = 0; sensor < ARRAY_SIZE(current_route->sensors); sensor++){
 		struct sensor_input* input = &current_route->sensors[sensor];
 		input->config = &route_config->inputs[sensor];
-		sensor_input_init(input, &crossing_gate_state.inputs[input->config->sensor_input]);
+		if(input->config->sensor_input >= 0 && input->config->sensor_input < 8){
+			sensor_input_init(input, &crossing_gate_state.inputs[input->config->sensor_input]);
+		}else if(input->config->sensor_input >= 8 && input->config->sensor_input < (8+16)){
+			sensor_input_init(input, &crossing_gate_state.external_inputs[input->config->sensor_input - 8]);
+		}
 	}
 
 	for(int turnout = 0; turnout < ARRAY_SIZE(current_route->switch_inputs); turnout++){
 		struct switch_input* input = &current_route->switch_inputs[turnout];
 		input->config = &route_config->switch_inputs[turnout];
-		switch_input_init(input, &crossing_gate_state.inputs[input->config->swithc_input]);
+		if(input->config->swithc_input >= 0 && input->config->swithc_input < 8){
+			switch_input_init(input, &crossing_gate_state.inputs[input->config->swithc_input]);
+		}else if(input->config->swithc_input >= 8 && input->config->swithc_input < (8+16)){
+			switch_input_init(input, &crossing_gate_state.external_inputs[input->config->swithc_input - 8]);
+		}
 	}
 }
 
@@ -255,7 +280,7 @@ void crossing_gate_do_external_gpio_config(void)
 		return;
 	}
 	for(int x = 0; x < ARRAY_SIZE(crossing_gate_state.external_inputs); x++){
-		init_input(&crossing_gate_state.external_inputs[x], &cb_data[x + 8]);
+		init_external_input(&crossing_gate_state.external_inputs[x], &cb_data[x + 8]);
 	}
 }
 
