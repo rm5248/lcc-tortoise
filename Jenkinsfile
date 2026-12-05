@@ -42,8 +42,8 @@ if [ ! -e .west ]
 then
 	west init -l lcc-tortoise
 	west update
+	pip3 install -r zephyr/scripts/requirements-base.txt
 	west zephyr-export
-	pip3 install -r zephyr/scripts/requirements.txt
 fi
 
 cd lcc-tortoise
@@ -81,8 +81,8 @@ if [ ! -e .west ]
 then
 	west init -l lcc-tortoise
 	west update
+	pip3 install -r zephyr/scripts/requirements-base.txt
 	west zephyr-export
-	pip3 install -r zephyr/scripts/requirements.txt
 fi
 
 cd lcc-tortoise
@@ -118,8 +118,8 @@ if [ ! -e .west ]
 then
 	west init -l lcc-tortoise
 	west update
+	pip3 install -r zephyr/scripts/requirements-base.txt
 	west zephyr-export
-	pip3 install -r zephyr/scripts/requirements.txt
 fi
 
 cd lcc-tortoise
