@@ -8,7 +8,7 @@
 #ifndef LCC_CROSSING_GATE_SRC_CDI_H_
 #define LCC_CROSSING_GATE_SRC_CDI_H_
 
-#include "app_version.h"
+#include <zephyr/app_version.h>
 
 const char* CDI_XML = "<?xml version='1.0'?> \
 <cdi xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:noNamespaceSchemaLocation='http://openlcb.org/schema/cdi/1/1/cdi.xsd'> \

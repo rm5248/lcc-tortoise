@@ -27,6 +27,7 @@
 #include "lcc.h"
 #include "lcc-common.h"
 #include "lcc-event.h"
+#include "lcc-datagram.h"
 #include "lcc-memory.h"
 
 #include "dcc-decoder.h"
@@ -214,11 +215,11 @@ static int lcc_write_cb(struct lcc_context*, struct lcc_can_frame* lcc_frame){
 	return LCC_OK;
 }
 
-static void incoming_event(struct lcc_context* ctx, uint64_t event_id){
+static void incoming_event(struct lcc_context* ctx, uint16_t source_alias, uint64_t event_id){
 	for(int x = 0; x < 8; x++){
 		int changed = tortoise_incoming_event(&lcc_tortoise_state.tortoises[x], event_id);
 		if(changed){
-			set_tortoise_posistions_dirty();
+			set_tortoise_positions_dirty();
 		}
 	}
 }
@@ -255,9 +256,9 @@ static int load_tortoise_settings(){
 	uint8_t tortoise_positions[8 * 4];
 
 	const struct flash_area* storage_area = NULL;
-	int id = FIXED_PARTITION_ID(config_partition);
+	int id = PARTITION_ID(config_partition);
 	const struct flash_area* location_area = NULL;
-	int id2 = FIXED_PARTITION_ID(location_partition);
+	int id2 = PARTITION_ID(location_partition);
 
 	if(flash_area_open(id, &storage_area) < 0){
 		return 1;
@@ -369,7 +370,7 @@ void mem_address_space_read(struct lcc_memory_context* ctx, uint16_t alias, uint
 	    lcc_memory_respond_read_reply_ok(ctx, alias, address_space, starting_address, config_as_u8 + starting_address, read_count);
 	  }else if(address_space == 250){
 		  // Global config
-		  uint8_t* buffer = &global_config.dcc_translation + starting_address;
+		  uint8_t* buffer = ((uint8_t*)&global_config.dcc_translation) + starting_address;
 
 		  if(starting_address + read_count > 2){
 				// trying to read too much memory
@@ -382,10 +383,10 @@ void mem_address_space_read(struct lcc_memory_context* ctx, uint16_t alias, uint
 		  struct mcuboot_img_header versions[2];
 		  struct mcuboot_img_sem_ver semver[2] = {0};
 
-		  if(boot_read_bank_header(FIXED_PARTITION_ID(slot0_partition), &versions[0], sizeof(struct mcuboot_img_header)) == 0){
+		  if(boot_read_bank_header(PARTITION_ID(slot0_partition), &versions[0], sizeof(struct mcuboot_img_header)) == 0){
 			  semver[0] = versions[0].h.v1.sem_ver;
 		  }
-		  if(boot_read_bank_header(FIXED_PARTITION_ID(slot1_partition), &versions[1], sizeof(struct mcuboot_img_header)) == 0){
+		  if(boot_read_bank_header(PARTITION_ID(slot1_partition), &versions[1], sizeof(struct mcuboot_img_header)) == 0){
 			  semver[1] = versions[1].h.v1.sem_ver;
 		  }
 
@@ -419,7 +420,7 @@ int save_configs_to_flash(){
 	int ret = 0;
 
 	const struct flash_area* storage_area = NULL;
-	int id = FIXED_PARTITION_ID(config_partition);
+	int id = PARTITION_ID(config_partition);
 
 	if(flash_area_open(id, &storage_area) < 0){
 		return 1;
@@ -446,7 +447,7 @@ out:
 
 static int save_global_config(){
 	const struct flash_area* storage_area = NULL;
-	int id = FIXED_PARTITION_ID(global_partition);
+	int id = PARTITION_ID(global_partition);
 	int ret = 0;
 
 	if(flash_area_open(id, &storage_area) < 0){
@@ -478,7 +479,7 @@ void mem_address_space_write(struct lcc_memory_context* ctx, uint16_t alias, uin
 				return;
 		  }
 
-		  uint8_t* global_config_raw = &global_config;
+		  uint8_t* global_config_raw = (uint8_t*)&global_config;
 		  memcpy(global_config_raw + starting_address, data, data_len);
 		  save_global_config();
 
@@ -601,7 +602,7 @@ static void accy_cb(struct dcc_packet_parser* parser, uint16_t accy_number, enum
 				accy_number,
 				accy_dir == ACCESSORY_NORMAL ? POSITION_NORMAL : POSITION_REVERSE);
 		if(changed){
-			set_tortoise_posistions_dirty();
+			set_tortoise_positions_dirty();
 		}
 	}
 
@@ -625,7 +626,7 @@ static uint64_t load_lcc_id(){
 	int do_reboot = 0;
 
 	const struct flash_area* lcc_storage_area = NULL;
-	int id = FIXED_PARTITION_ID(lcc_partition);
+	int id = PARTITION_ID(lcc_partition);
 
 	if(flash_area_open(id, &lcc_storage_area) < 0){
 		return 1;
@@ -690,9 +691,9 @@ out:
 	return ret;
 }
 
-static void load_global_config(){
+static int load_global_config(){
 	const struct flash_area* storage_area = NULL;
-	int id = FIXED_PARTITION_ID(global_partition);
+	int id = PARTITION_ID(global_partition);
 	int ret = 0;
 
 	if(flash_area_open(id, &storage_area) < 0){
@@ -1030,10 +1031,10 @@ static void splash(){
 	struct mcuboot_img_header versions[2];
 	struct mcuboot_img_sem_ver semver[2] = {0};
 
-	if(boot_read_bank_header(FIXED_PARTITION_ID(slot0_partition), &versions[0], sizeof(struct mcuboot_img_header)) == 0){
+	if(boot_read_bank_header(PARTITION_ID(slot0_partition), &versions[0], sizeof(struct mcuboot_img_header)) == 0){
 	  semver[0] = versions[0].h.v1.sem_ver;
 	}
-	if(boot_read_bank_header(FIXED_PARTITION_ID(slot1_partition), &versions[1], sizeof(struct mcuboot_img_header)) == 0){
+	if(boot_read_bank_header(PARTITION_ID(slot1_partition), &versions[1], sizeof(struct mcuboot_img_header)) == 0){
 	  semver[1] = versions[1].h.v1.sem_ver;
 	}
 

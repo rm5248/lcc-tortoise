@@ -1,5 +1,6 @@
 board:
   name: lcc_crossinggate
+  full_name: LCC Crossing Gate
   vendor: snowball_creek
   socs:
     - name: stm32g0b1xx

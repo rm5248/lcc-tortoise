@@ -15,7 +15,7 @@ manifest:
   projects:
     - name: zephyr
       remote: zephyrproject-rtos
-      revision: 3568e1b6d5cdd51a6b964a2a1d6d29200fea2056
+      revision: 41d10b59730406bbab4ca9f1fbbe9e96aafb4966  # v4.5.0
       import:
         # By using name-allowlist we can clone only the modules that are
         # strictly needed by the application.
@@ -24,12 +24,17 @@ manifest:
           - hal_stm32  # required by the nucleo_f302r8 board (STM32 based)
           - hal_renesas
     - name: mcuboot
-      revision: eecc3f7dab98fee2be213f7b6519a4ad37a65688
+      revision: 725d63c9d5bc1bb572d802e7a768daf504186daf
       path: bootloader/mcuboot
       groups:
         - bootloader
     - name: mbedtls
-      revision: be1dd5b11d8f59af0ab0995985e348a429999013
+      revision: c43f34b93797e81fd0257c30004dcd0ae332ae51
       path: modules/crypto/mbedtls
+      groups:
+        - crypto
+    - name: tf-psa-crypto
+      revision: 765af96a20a2b408474dcd950372ba9af4d26b62
+      path: modules/crypto/tf-psa-crypto
       groups:
         - crypto

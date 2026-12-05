@@ -9,6 +9,7 @@
 #include <zephyr/storage/flash_map.h>
 #include <zephyr/sys/reboot.h>
 #include <zephyr/kernel.h>
+#include <zephyr/dfu/mcuboot.h>
 // zephyr/west does not find the bootutil header??
 //#include "bootutil/bootutil_public.h"
 #include <stdio.h>
@@ -63,7 +64,7 @@ static void firmware_upgrade_incoming_data(struct lcc_firmware_upgrade_context* 
 
 static void firmware_upgrade_finished(struct lcc_firmware_upgrade_context* ctx){
 	printf("firmware upgrade finished\n");
-	boot_set_pending(1);
+	boot_request_upgrade(BOOT_UPGRADE_PERMANENT);
 	save_tortoise_positions();
 	save_switch_tracker();
 	// Wait for the final message to flush before we reboot
@@ -79,7 +80,7 @@ int firmware_upgrade_init(struct lcc_context* ctx){
 			firmware_upgrade_incoming_data,
 			firmware_upgrade_finished);
 
-	int id = FIXED_PARTITION_ID(slot1_partition);
+	int id = PARTITION_ID(slot1_partition);
 
 	return flash_area_open(id, &slot1);
 }

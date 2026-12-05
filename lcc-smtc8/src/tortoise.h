@@ -105,7 +105,7 @@ int tortoise_enable_outputs(struct tortoise* tort);
  * is controlled only over LCC it will return 'true' if the givenn accessory number
  * matches the standard LCC event ID.
  */
-int tortoise_is_controlled_by_accessory(struct tortoise* tort, int accy_number);
+int tortoise_is_controlled_by_dcc_accessory(struct tortoise* tort, int accy_number);
 
 /**
  * Check the current position of the tortoise, turning it on or disabling as appropriate.

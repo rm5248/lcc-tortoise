@@ -60,7 +60,7 @@ void computer_to_can_init(struct computer_to_can* computer_to_can, const struct 
 	ring_buf_init(&computer_to_can->ringbuf_incoming,
 			sizeof(computer_to_can->ring_buffer_incoming),
 			computer_to_can->ring_buffer_incoming);
-	k_msgq_init(&computer_to_can->tx_msgq, computer_to_can->tx_msgq_data, sizeof(struct can_frame), 55);
+	k_msgq_init(&computer_to_can->tx_msgq, (char*)computer_to_can->tx_msgq_data, sizeof(struct can_frame), 55);
 
 	computer_to_can->tx_thread_tid = k_thread_create(&computer_to_can->tx_thread_data,
 			tx_stack,
@@ -72,7 +72,7 @@ void computer_to_can_init(struct computer_to_can* computer_to_can, const struct 
 		printf("ERROR spawning tx thread\n");
 	}
 
-	k_msgq_init(&computer_to_can->parsed_msgq, computer_to_can->parsed_frames, sizeof(struct can_frame), ARRAY_SIZE(computer_to_can->parsed_frames));
+	k_msgq_init(&computer_to_can->parsed_msgq, (char*)computer_to_can->parsed_frames, sizeof(struct can_frame), ARRAY_SIZE(computer_to_can->parsed_frames));
 	k_sem_init(&computer_to_can->parse_sem, 0, 1);
 	computer_to_can->parse_thread_tid = k_thread_create(&computer_to_can->parse_thread_data,
 			parse_stack,

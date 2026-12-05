@@ -19,7 +19,7 @@
 #include <zephyr/dfu/mcuboot.h>
 #include <zephyr/logging/log.h>
 #include <zephyr/logging/log_ctrl.h>
-#include "app_version.h"
+#include <zephyr/app_version.h>
 
 LOG_MODULE_REGISTER(crossing_gate_main, LOG_LEVEL_DBG);
 
@@ -32,6 +32,8 @@ LOG_MODULE_REGISTER(crossing_gate_main, LOG_LEVEL_DBG);
 #include "lcc-event.h"
 #include "lcc-memory.h"
 #include "lcc-memory-map.h"
+#include "lcc-datagram.h"
+#include "firmware_upgrade.h"
 #include "lcc-gridconnect.h"
 #include "partition_utils.h"
 
@@ -267,7 +269,7 @@ static int lcc_write_cb(struct lcc_context*, struct lcc_can_frame* lcc_frame){
 	return LCC_OK;
 }
 
-static void incoming_event(struct lcc_context* ctx, uint64_t event_id){
+static void incoming_event(struct lcc_context* ctx, uint16_t source_alias, uint64_t event_id){
 	for(int route_num = 0; route_num < ARRAY_SIZE(crossing_gate_state.crossing_routes); route_num++){
 		for(int switch_input = 0; switch_input < ARRAY_SIZE(crossing_gate_state.crossing_routes->switch_inputs); switch_input++){
 			switch_input_handle_event(&crossing_gate_state.crossing_routes[route_num].switch_inputs[switch_input], event_id);
@@ -345,23 +347,23 @@ static void memory_space_written(struct lcc_memory_map* map, uint8_t space, uint
 static void write_dirty_segment(int space){
 	LOG_INF("Writing dirty segment %d", space);
 	if(space == 250){
-		partition_util_save(FIXED_PARTITION_ID(segment_250),
+		partition_util_save(PARTITION_ID(segment_250),
 				&crossing_gate_state.general_config,
 				sizeof(crossing_gate_state.general_config));
 	}else if(space == 251){
-		partition_util_save(FIXED_PARTITION_ID(segment_251),
+		partition_util_save(PARTITION_ID(segment_251),
 				&crossing_gate_state.node_info,
 				sizeof(crossing_gate_state.node_info));
 	}else if(space == 252){
-		partition_util_save(FIXED_PARTITION_ID(segment_252),
+		partition_util_save(PARTITION_ID(segment_252),
 				&crossing_gate_state.general_events,
 				sizeof(crossing_gate_state.general_events));
 	}else if(space == 253){
-		partition_util_save(FIXED_PARTITION_ID(segment_253),
+		partition_util_save(PARTITION_ID(segment_253),
 				&crossing_gate_state.routes_config,
 				sizeof(crossing_gate_state.routes_config));
 	}else if(space == 249){
-		partition_util_save(FIXED_PARTITION_ID(segment_249),
+		partition_util_save(PARTITION_ID(segment_249),
 				&crossing_gate_state.pwm_config,
 				sizeof(crossing_gate_state.pwm_config));
 	}
@@ -378,7 +380,7 @@ static void factory_reset(struct lcc_memory_context* ctx){
 	// for some reason that I cannot determine, the first time we try to write to flash
 	// after writing the LCC ID does not work.  try it a few times
 	for(int count = 0; count < 10; count++){
-		int stat = partition_util_save(FIXED_PARTITION_ID(segment_253),
+		int stat = partition_util_save(PARTITION_ID(segment_253),
 				&crossing_gate_state.routes_config,
 				sizeof(crossing_gate_state.routes_config));
 		if(stat == 0){
@@ -386,16 +388,16 @@ static void factory_reset(struct lcc_memory_context* ctx){
 		}
 		k_sleep(K_MSEC(25));
 	}
-	partition_util_save(FIXED_PARTITION_ID(segment_252),
+	partition_util_save(PARTITION_ID(segment_252),
 			&crossing_gate_state.general_events,
 			sizeof(crossing_gate_state.general_events));
-	partition_util_save(FIXED_PARTITION_ID(segment_251),
+	partition_util_save(PARTITION_ID(segment_251),
 			&crossing_gate_state.node_info,
 			sizeof(crossing_gate_state.node_info));
-	partition_util_save(FIXED_PARTITION_ID(segment_250),
+	partition_util_save(PARTITION_ID(segment_250),
 			&crossing_gate_state.general_config,
 			sizeof(crossing_gate_state.general_config));
-	partition_util_save(FIXED_PARTITION_ID(segment_249),
+	partition_util_save(PARTITION_ID(segment_249),
 			&crossing_gate_state.pwm_config,
 			sizeof(crossing_gate_state.pwm_config));
 }
@@ -427,7 +429,7 @@ static uint64_t load_lcc_id(){
 	int do_reboot = 0;
 
 	const struct flash_area* lcc_storage_area = NULL;
-	int id = FIXED_PARTITION_ID(lcc_partition);
+	int id = PARTITION_ID(lcc_partition);
 
 	if(flash_area_open(id, &lcc_storage_area) < 0){
 		return 1;
@@ -744,10 +746,10 @@ static void splash(){
 	struct mcuboot_img_sem_ver semver[2] = {0};
 
 /*
-	if(boot_read_bank_header(FIXED_PARTITION_ID(slot0_partition), &versions[0], sizeof(struct mcuboot_img_header)) == 0){
+	if(boot_read_bank_header(PARTITION_ID(slot0_partition), &versions[0], sizeof(struct mcuboot_img_header)) == 0){
 	  semver[0] = versions[0].h.v1.sem_ver;
 	}
-	if(boot_read_bank_header(FIXED_PARTITION_ID(slot1_partition), &versions[1], sizeof(struct mcuboot_img_header)) == 0){
+	if(boot_read_bank_header(PARTITION_ID(slot1_partition), &versions[1], sizeof(struct mcuboot_img_header)) == 0){
 	  semver[1] = versions[1].h.v1.sem_ver;
 	}
 

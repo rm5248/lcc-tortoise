@@ -1,5 +1,6 @@
 board:
   name: lcc_link
+  full_name: LCC-Link
   vendor: snowball_creek
   socs:
     - name: stm32g0b1xx

@@ -11,7 +11,7 @@
 
 void can_to_computer_init(struct can_to_computer* can_to_computer, const struct device* can_dev, const struct device* computer_uart){
 	can_to_computer->computer_uart = computer_uart;
-	k_msgq_init(&can_to_computer->rx_msgq, can_to_computer->rx_msgq_data, sizeof(struct can_frame), 55);
+	k_msgq_init(&can_to_computer->rx_msgq, (char*)can_to_computer->rx_msgq_data, sizeof(struct can_frame), 55);
 	ring_buf_init(&can_to_computer->ringbuf_outgoing,
 				sizeof(can_to_computer->ring_buffer_outgoing),
 				can_to_computer->ring_buffer_outgoing);

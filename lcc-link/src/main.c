@@ -3,6 +3,7 @@
  */
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <zephyr/kernel.h>
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/drivers/can.h>
@@ -34,7 +35,7 @@
 #include "dcc-packet-parser.h"
 #include "lcc-link-config.h"
 
-#include "app_version.h"
+#include <zephyr/app_version.h>
 
 USBD_DEVICE_DEFINE(lcc_link_usbd,
 		   DEVICE_DT_GET(DT_NODELABEL(zephyr_udc0)),
@@ -105,7 +106,7 @@ const struct lcc_memory_segment memory_segments[] = {
 				.memory = NULL,
 		}
 };
-static void memory_space_written(struct lcc_memory_map* map, uint8_t space);
+static void memory_space_written(struct lcc_memory_map* map, uint8_t space, uint32_t offset, uint32_t len);
 
 // VID:PID
 // 0483:5740
@@ -116,7 +117,7 @@ static void irq_handler_can_usb(const struct device *dev, void *user_data){
 	static uint8_t buffer[64];
 	struct tx_remain_buffer* remain_buffer = user_data;
 
-	while (uart_irq_update(dev) && uart_irq_is_pending(dev)) {
+	for (uart_irq_update(dev); uart_irq_is_pending(dev) > 0; uart_irq_update(dev)) {
 		if (uart_irq_rx_ready(dev)) {
 				int recv_len, rb_len;
 
@@ -163,7 +164,7 @@ static void irq_handler_can_usb(const struct device *dev, void *user_data){
 static void irq_handler_dcc_usb(const struct device *dev, void *user_data){
 	static uint8_t buffer[64];
 
-	while (uart_irq_update(dev) && uart_irq_is_pending(dev)) {
+	for (uart_irq_update(dev); uart_irq_is_pending(dev) > 0; uart_irq_update(dev)) {
 			if (uart_irq_rx_ready(dev)) {
 					int recv_len, rb_len;
 
@@ -327,8 +328,8 @@ static void factory_reset(struct lcc_memory_context* ctx){
 	memset(&lcc_link_data.node_info, 0, sizeof(lcc_link_data.node_info));
 
 	lcc_link_data.dcc_decoding_info.pass_idle_packets = 1;
-	memory_space_written(NULL, 251);
-	memory_space_written(NULL, 253);
+	memory_space_written(NULL, 251, 0, 0);
+	memory_space_written(NULL, 253, 0, 0);
 }
 
 static uint64_t load_lcc_id(){
@@ -336,7 +337,7 @@ static uint64_t load_lcc_id(){
 	int do_reboot = 0;
 
 	const struct flash_area* lcc_storage_area = NULL;
-	int id = FIXED_PARTITION_ID(lcc_partition);
+	int id = PARTITION_ID(lcc_partition);
 
 	if(flash_area_open(id, &lcc_storage_area) < 0){
 		return 1;
@@ -404,10 +405,10 @@ static void splash(){
 	struct mcuboot_img_header versions[2];
 	struct mcuboot_img_sem_ver semver[2] = {0};
 
-	if(boot_read_bank_header(FIXED_PARTITION_ID(slot0_partition), &versions[0], sizeof(struct mcuboot_img_header)) == 0){
+	if(boot_read_bank_header(PARTITION_ID(slot0_partition), &versions[0], sizeof(struct mcuboot_img_header)) == 0){
 	  semver[0] = versions[0].h.v1.sem_ver;
 	}
-	if(boot_read_bank_header(FIXED_PARTITION_ID(slot1_partition), &versions[1], sizeof(struct mcuboot_img_header)) == 0){
+	if(boot_read_bank_header(PARTITION_ID(slot1_partition), &versions[1], sizeof(struct mcuboot_img_header)) == 0){
 	  semver[1] = versions[1].h.v1.sem_ver;
 	}
 
@@ -530,7 +531,7 @@ static int lcc_write_cb(struct lcc_context*, struct lcc_can_frame* lcc_frame){
 	return LCC_OK;
 }
 
-static void memory_space_written(struct lcc_memory_map*, uint8_t space){
+static void memory_space_written(struct lcc_memory_map* map, uint8_t space, uint32_t offset, uint32_t len){
 	const struct flash_area* storage_area = NULL;
 	int id;
 	void* ram_location;
@@ -538,11 +539,11 @@ static void memory_space_written(struct lcc_memory_map*, uint8_t space){
 	int ret = 0;
 
 	if(space == 253){
-		id = FIXED_PARTITION_ID(segment_253);
+		id = PARTITION_ID(segment_253);
 		ram_location = memory_segments[1].memory;
 		size = 8; // memory_segments[1].high_address; // need to write at least 8 bytes
 	}else if(space == 251){
-		id = FIXED_PARTITION_ID(segment_251);
+		id = PARTITION_ID(segment_251);
 		ram_location = memory_segments[0].memory;
 		size = memory_segments[0].high_address;
 	}else{
@@ -570,7 +571,7 @@ out:
 
 static int load_global_config(){
 	const struct flash_area* storage_area = NULL;
-	int id = FIXED_PARTITION_ID(segment_253);
+	int id = PARTITION_ID(segment_253);
 	int ret = 0;
 
 	if(flash_area_open(id, &storage_area) < 0){
@@ -592,7 +593,7 @@ out:
 
 static int load_node_info(){
 	const struct flash_area* storage_area = NULL;
-	int id = FIXED_PARTITION_ID(segment_251);
+	int id = PARTITION_ID(segment_251);
 	int ret = 0;
 
 	if(flash_area_open(id, &storage_area) < 0){
