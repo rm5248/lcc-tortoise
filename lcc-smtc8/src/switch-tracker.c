@@ -79,7 +79,7 @@ void switch_tracker_init(int save_state_upon_shutdown){
 		// Load all of the saved posistions from non volatile memory
 		static uint8_t read_buffer[512];
 		const struct flash_area* switch_tracking_partition = NULL;
-		int id = FIXED_PARTITION_ID(switch_tracking_partition);
+		int id = PARTITION_ID(switch_tracking_partition);
 
 		if(flash_area_open(id, &switch_tracking_partition) < 0){
 			return;

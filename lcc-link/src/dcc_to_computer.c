@@ -46,7 +46,7 @@ void dcc_to_computer_add_packet(struct dcc_to_computer* dcc, const uint8_t* pack
 		return;
 	}
 
-	int put = ring_buf_put(&dcc->ringbuf_outgoing, &packet, sizeof(packet));
+	int put = ring_buf_put(&dcc->ringbuf_outgoing, (const uint8_t*)&packet, sizeof(packet));
 	if(put != sizeof(packet)){
 		printf("Only put %d bytes", put);
 	}

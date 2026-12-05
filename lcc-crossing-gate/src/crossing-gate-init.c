@@ -20,6 +20,7 @@ LOG_MODULE_DECLARE(crossing_gate, LOG_LEVEL_DBG);
 static const struct device *gpio_expander_ext = DEVICE_DT_GET(DT_NODELABEL(gpio_expander_ext));
 
 #include "crossing-gate-init.h"
+#include "lcc-gridconnect.h"
 #include "crossing-gate.h"
 #include "partition_utils.h"
 
@@ -285,19 +286,19 @@ void crossing_gate_do_external_gpio_config(void)
 }
 
 void crossing_gate_load_config(){
-	partition_util_load(FIXED_PARTITION_ID(segment_253),
+	partition_util_load(PARTITION_ID(segment_253),
 			&crossing_gate_state.routes_config,
 			sizeof(crossing_gate_state.routes_config));
-	partition_util_load(FIXED_PARTITION_ID(segment_252),
+	partition_util_load(PARTITION_ID(segment_252),
 			&crossing_gate_state.general_events,
 			sizeof(crossing_gate_state.general_events));
-	partition_util_load(FIXED_PARTITION_ID(segment_251),
+	partition_util_load(PARTITION_ID(segment_251),
 			&crossing_gate_state.node_info,
 			sizeof(crossing_gate_state.node_info));
-	partition_util_load(FIXED_PARTITION_ID(segment_250),
+	partition_util_load(PARTITION_ID(segment_250),
 			&crossing_gate_state.general_config,
 			sizeof(crossing_gate_state.general_config));
-	partition_util_load(FIXED_PARTITION_ID(segment_249),
+	partition_util_load(PARTITION_ID(segment_249),
 			&crossing_gate_state.pwm_config,
 			sizeof(crossing_gate_state.pwm_config));
 

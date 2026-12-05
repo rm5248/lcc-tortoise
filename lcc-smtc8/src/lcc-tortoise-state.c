@@ -157,7 +157,7 @@ void save_tortoise_positions(){
 	}
 
 	const struct flash_area* location_storage_area = NULL;
-	int id = FIXED_PARTITION_ID(location_partition);
+	int id = PARTITION_ID(location_partition);
 	uint8_t data_to_save[8 * 4];
 	for(int x = 0; x < 8; x++){
 		data_to_save[x] = lcc_tortoise_state.tortoises[x].current_position;
@@ -178,7 +178,7 @@ void save_tortoise_positions(){
 	lcc_tortoise_state.tortoise_pos_dirty = 0;
 }
 
-void set_tortoise_posistions_dirty(){
+void set_tortoise_positions_dirty(){
 	if(lcc_tortoise_state.tortoise_pos_dirty){
 		return;
 	}
@@ -187,7 +187,7 @@ void set_tortoise_posistions_dirty(){
 
 	// Erase the flash just once.
 	const struct flash_area* location_storage_area = NULL;
-	int id = FIXED_PARTITION_ID(location_partition);
+	int id = PARTITION_ID(location_partition);
 
 	if(flash_area_open(id, &location_storage_area) < 0){
 		return;
@@ -213,7 +213,7 @@ void save_switch_tracker(){
 	}
 
 	const struct flash_area* switch_tracking_partition = NULL;
-	int id = FIXED_PARTITION_ID(switch_tracking_partition);
+	int id = PARTITION_ID(switch_tracking_partition);
 
 	if(flash_area_open(id, &switch_tracking_partition) < 0){
 		return;
@@ -260,7 +260,7 @@ void set_switch_tracker_dirty(){
 	}
 
 	const struct flash_area* switch_tracking_partition = NULL;
-	int id = FIXED_PARTITION_ID(switch_tracking_partition);
+	int id = PARTITION_ID(switch_tracking_partition);
 
 	if(flash_area_open(id, &switch_tracking_partition) < 0){
 		return;

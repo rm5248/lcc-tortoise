@@ -5,6 +5,7 @@
  *      Author: robert
  */
 
+#include <stdio.h>
 #include <zephyr/storage/flash_map.h>
 
 #include "partition_utils.h"

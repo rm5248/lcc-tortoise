@@ -140,7 +140,7 @@ static uint64_t load_lcc_id(){
 	int do_reboot = 0;
 
 	const struct flash_area* lcc_storage_area = NULL;
-	int id = FIXED_PARTITION_ID(lcc_partition);
+	int id = PARTITION_ID(lcc_partition);
 
 	if(flash_area_open(id, &lcc_storage_area) < 0){
 		return 1;
@@ -257,10 +257,10 @@ static void splash(){
 	struct mcuboot_img_header versions[2];
 	struct mcuboot_img_sem_ver semver[2] = {0};
 
-	if(boot_read_bank_header(FIXED_PARTITION_ID(slot0_partition), &versions[0], sizeof(struct mcuboot_img_header)) == 0){
+	if(boot_read_bank_header(PARTITION_ID(slot0_partition), &versions[0], sizeof(struct mcuboot_img_header)) == 0){
 	  semver[0] = versions[0].h.v1.sem_ver;
 	}
-	if(boot_read_bank_header(FIXED_PARTITION_ID(slot1_partition), &versions[1], sizeof(struct mcuboot_img_header)) == 0){
+	if(boot_read_bank_header(PARTITION_ID(slot1_partition), &versions[1], sizeof(struct mcuboot_img_header)) == 0){
 	  semver[1] = versions[1].h.v1.sem_ver;
 	}
 

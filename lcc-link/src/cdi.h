@@ -1,7 +1,7 @@
 #ifndef CDI_H
 #define CDI_H
 
-#include "app_version.h"
+#include <zephyr/app_version.h>
 
 const char cdi[] = {
 "<?xml version='1.0'?> \

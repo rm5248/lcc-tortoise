@@ -15,7 +15,8 @@ cp boards/lcc_smtc8/support/openocd.cfg boards/$board_name/support
 cp boards/lcc_smtc8/Kconfig.lcc_smtc8 boards/$board_name/Kconfig.$board_name
 
 sed -i "s/model = .*/model = \"${board_name}\";/g" boards/$board_name/$board_name.dts
-sed -i "s/name: lcc_smtc8/name: ${board_name}/g" boards/$board_name/board.yml
+sed -i "s/^  name: lcc_smtc8/  name: ${board_name}/g" boards/$board_name/board.yml
+sed -i "s/^  full_name: .*/  full_name: ${board_name}/g" boards/$board_name/board.yml
 sed -i "s/identifier: lcc_smtc8/identifier: ${board_name}/g" boards/$board_name/$board_name.yaml
 sed -i "s/config BOARD_LCC_SMTC8/config BOARD_${board_name^^}/g" boards/$board_name/Kconfig.*
 

@@ -11,6 +11,7 @@
 #include <zephyr/logging/log.h>
 
 #include "crossing-gate.h"
+#include "lcc.h"
 #include "lcc-event.h"
 
 LOG_MODULE_REGISTER(crossing_gate, LOG_LEVEL_DBG);
@@ -429,7 +430,7 @@ void crossing_gate_raise_arms(){
 		k_timer_start(&bank->servo_timer, K_MSEC(msec_step), K_MSEC(msec_step));
 	}
 
-	struct lcc_event_ctx* evt_ctx = lcc_context_get_event_context(crossing_gate_state.lcc_ctx);
+	struct lcc_event_context* evt_ctx = lcc_context_get_event_context(crossing_gate_state.lcc_ctx);
 	uint64_t produced_event = __builtin_bswap64(crossing_gate_state.general_events.BE_gates_active_event);
 	lcc_event_produce_event(evt_ctx, produced_event);
 }
@@ -493,7 +494,7 @@ void crossing_gate_lower_arms(){
 		k_timer_start(&bank->servo_timer, K_MSEC(msec_step), K_MSEC(msec_step));
 	}
 
-	struct lcc_event_ctx* evt_ctx = lcc_context_get_event_context(crossing_gate_state.lcc_ctx);
+	struct lcc_event_context* evt_ctx = lcc_context_get_event_context(crossing_gate_state.lcc_ctx);
 	uint64_t produced_event = __builtin_bswap64(crossing_gate_state.general_events.BE_gates_inactive_event);
 	lcc_event_produce_event(evt_ctx, produced_event);
 }
