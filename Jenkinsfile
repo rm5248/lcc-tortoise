@@ -42,7 +42,7 @@ if [ ! -e .west ]
 then
 	west init -l lcc-tortoise
 	west update
-	pip3 install -r zephyr/scripts/requirements-base.txt
+	pip3 install -r zephyr/scripts/requirements-base.txt -r bootloader/mcuboot/scripts/requirements.txt
 	west zephyr-export
 fi
 
@@ -81,7 +81,7 @@ if [ ! -e .west ]
 then
 	west init -l lcc-tortoise
 	west update
-	pip3 install -r zephyr/scripts/requirements-base.txt
+	pip3 install -r zephyr/scripts/requirements-base.txt -r bootloader/mcuboot/scripts/requirements.txt
 	west zephyr-export
 fi
 
@@ -118,7 +118,7 @@ if [ ! -e .west ]
 then
 	west init -l lcc-tortoise
 	west update
-	pip3 install -r zephyr/scripts/requirements-base.txt
+	pip3 install -r zephyr/scripts/requirements-base.txt -r bootloader/mcuboot/scripts/requirements.txt
 	west zephyr-export
 fi
 
